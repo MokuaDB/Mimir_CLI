@@ -1,0 +1,67 @@
+# ══════════════════════════════════════════════════════════════════
+# CAMBIO 1 — orchestrator.py  (_finalize)
+#
+# Añadir UNA línea después de save_timings():
+#   telemetry.save_session(cfg.state_dir)
+#
+# Contexto (líneas ~77-84 del original):
+# ══════════════════════════════════════════════════════════════════
+
+# ANTES:
+def _finalize(ssd_dir, log_dir, state_json, timestamp):
+    ...
+    from ..timings import save_timings
+    save_timings(telemetry.phase_times)
+
+    telemetry.print_summary()
+    console.print("\n[bold green]✅ Sesión completada.[/]")
+
+# DESPUÉS:
+def _finalize(ssd_dir, log_dir, state_json, timestamp):
+    ...
+    from ..timings import save_timings
+    save_timings(telemetry.phase_times)
+
+    telemetry.save_session(cfg.state_dir)   # ← NUEVA LÍNEA
+
+    telemetry.print_summary()
+    console.print("\n[bold green]✅ Sesión completada.[/]")
+
+
+# ══════════════════════════════════════════════════════════════════
+# CAMBIO 2 — cli.py
+#
+# Añadir el import y el nuevo comando `mimir dashboard`
+# ══════════════════════════════════════════════════════════════════
+
+# Al inicio del archivo, AÑADIR en el bloque de imports:
+from .dashboard import run_dashboard
+
+
+# AÑADIR al final del archivo (antes del último bloque de comentarios
+# o simplemente al final):
+
+@app.command()
+def dashboard(
+    output_limit: int = typer.Option(
+        88_000,
+        "--output-limit",
+        help="Límite soft de output tokens para el cálculo de ventana.",
+    ),
+    window: float = typer.Option(
+        5.0,
+        "--window",
+        help="Horas de la ventana de rate-limit de Claude (por defecto 5).",
+    ),
+) -> None:
+    """
+    Dashboard de sesión en tiempo real — estilo btop/htop.
+
+    Muestra el pipeline de fases con modelos y tiempos históricos,
+    uso de tokens con estimación de la ventana de rate-limit de Claude,
+    y el último bloque ADR de Estado_Actual.md.
+
+    Nota: el conteo de tokens solo refleja sesiones completadas con
+    'mimir start' / 'mimir resume' (guardadas en session_stats.json).
+    """
+    run_dashboard(output_limit=output_limit, window_hours=window)

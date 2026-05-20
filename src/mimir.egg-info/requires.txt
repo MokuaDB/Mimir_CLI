@@ -1,0 +1,7 @@
+typer<1.0,>=0.12
+rich<14,>=13
+
+[dev]
+pytest>=8
+ruff>=0.4
+mypy>=1.10

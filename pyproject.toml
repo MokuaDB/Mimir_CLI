@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name        = "mimir"
+version     = "0.1.0"
+description = "AI agent runtime para desarrollo persistente"
+readme      = "README.md"
+license     = {text = "MIT"}
+requires-python = ">=3.11"
+
+dependencies = [
+    "typer>=0.12,<1.0",
+    "rich>=13,<14",
+]
+
+[project.scripts]
+mimir = "mimir.cli:app"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "ruff>=0.4",
+    "mypy>=1.10",
+]
+
+[tool.setuptools.packages.find]
+where   = ["src"]
+include = ["mimir*"]
+
+[tool.ruff]
+target-version = "py311"
+line-length    = 100
+
+[tool.mypy]
+python_version = "3.11"
+strict         = true

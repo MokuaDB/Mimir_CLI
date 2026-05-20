@@ -1,0 +1,30 @@
+{
+  "completed_tasks": [
+    "config.py: eliminadas referencias obsidian_vault, vault_*, write_toml_config sin parámetro vault",
+    "flows.py: QdrantContextProvider importado e instanciado como default en run_full_flow y run_resume_flow",
+    "cli.py: eliminados prompt vault, bloque symlinks, import make_symlink, display vault",
+    "context.py: eliminados ObsidianContextProvider, get_full_context, import subprocess, default_provider a nivel de módulo",
+    "memory.py: implementado QdrantContextProvider con chunking H2, IDs uuid5, mtime guard, fallback silencioso",
+    "Bug detectado: Config.__post_init__ faltaban self.state_note, self.todo_file, self.adr_dir — causa AttributeError en runtime"
+  ],
+  "pending_tasks": [
+    "Fix crítico Config.__post_init__: añadir self.state_note, self.todo_file, self.adr_dir derivados de self.state_dir",
+    "tests/test_memory.py: implementar 14 criterios de aceptación (chunk_state_note, semantic_search_mock, idempotencia upsert, mtime guard, fallback silencioso)"
+  ],
+  "technical_debt": [
+    "warnings.warn en memory.py:33,45 no visible en terminal Rich — pendiente reemplazar por console.print con style=yellow",
+    "write_toml_config no escribe sección [mimir] con embedding_model — usuario debe añadirla manualmente",
+    "qdrant-client y fastembed requieren pip install manual post-reinstall — no hay automatización en setup",
+    "Chunking H2 sin overlap — riesgo de pérdida de continuidad semántica en fronteras de sección"
+  ],
+  "next_step": "Aplicar fix crítico en Config.__post_init__: añadir self.state_note = self.state_dir / 'Estado_Actual.md', self.todo_file = self.state_dir / 'TODO.md', self.adr_dir = self.state_dir / 'ADR' — bloquea cualquier comando que acceda a archivos de estado",
+  "adr_summary": [
+    "ADR-1: Qdrant on-disk en cfg.state_dir/qdrant — project-scoped, sin servidor externo",
+    "ADR-2: Chunking por secciones H2 de estado_actual.md — sin overlap, unidades semánticas naturales",
+    "ADR-3: IDs vectoriales uuid5(chunk.text) — upsert idempotente, sin duplicados",
+    "ADR-4: Guard mtime via sidecar .state_mtime — evita re-indexado si archivo no cambió",
+    "ADR-5: embedding_model configurable via [mimir] en config.toml — default paraphrase-multilingual-MiniLM-L12-v2",
+    "ADR-6: Dependencias opcionales con silent fallback — CLI nunca falla si qdrant/fastembed no instalados",
+    "ADR-Scope-B: Eliminación completa de obsidian_vault del runtime; instanciación QdrantContextProvider en flows.py para evitar ciclo de imports; sin compatibilidad legacy con rutas Obsidian"
+  ]
+}

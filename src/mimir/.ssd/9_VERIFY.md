@@ -1,0 +1,1 @@
+{"name": "Edit", "arguments": {"filePath": "path/to/your/config_file.py", "edits": [{"lineNumber": 12, "action": "insertAfter", "text": "        self.attribute1 = derived_from(base)\n        self.attribute2 = another_derived_from(base)\n        self.attribute3 = yet_another_derived_from(base)"}]}}

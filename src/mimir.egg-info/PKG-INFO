@@ -1,0 +1,13 @@
+Metadata-Version: 2.4
+Name: mimir
+Version: 0.1.0
+Summary: AI agent runtime para desarrollo persistente
+License: MIT
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: typer<1.0,>=0.12
+Requires-Dist: rich<14,>=13
+Provides-Extra: dev
+Requires-Dist: pytest>=8; extra == "dev"
+Requires-Dist: ruff>=0.4; extra == "dev"
+Requires-Dist: mypy>=1.10; extra == "dev"

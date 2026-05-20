@@ -1,0 +1,15 @@
+
+# Añadido por mimir
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.secret
+__pycache__/
+*.pyc
+.dart_tool/
+build/
+*.log
+.DS_Store
