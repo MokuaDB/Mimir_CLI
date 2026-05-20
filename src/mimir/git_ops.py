@@ -218,8 +218,7 @@ def _generate_readme_skeleton(repo_name: str) -> None:
     Pulls name and description from pyproject.toml when available.
     No AI call — intentionally a scaffold, not a finished document.
     """
-    readme = Path("README.md")
-    if readme.exists():
+    if Path("README.md").exists():
         return
 
     name        = repo_name
@@ -284,64 +283,10 @@ def run_git_flow() -> None:
       9. Optional push
     """
 
-    # 1. Verify repo — offer to initialise + push to GitHub if missing
+    # 1. Verify repo
     if not is_git_repo():
-        console.print(
-            "\n[bold yellow]⚠️  No hay repositorio git en este directorio.[/]"
-        )
-        if not typer.confirm("   ¿Inicializar uno ahora?", default=True):
-            console.print("Operación cancelada.")
-            raise typer.Exit(0)
-
-        init_git_repo()
-
-        if gh_available():
-            if typer.confirm(
-                "\n   ¿Crear también un repositorio en GitHub y subirlo?",
-                default=True,
-            ):
-                suggested_name = Path.cwd().name
-                repo_name = typer.prompt(
-                    "   Nombre del repositorio en GitHub",
-                    default=suggested_name,
-                ).strip()
-                private = typer.confirm(
-                    "   ¿Repositorio privado?",
-                    default=True,
-                )
-
-                # Prepare files before the first commit
-                _ensure_gitignore()
-                _generate_readme_skeleton(repo_name)
-
-                # Initial commit — required before gh can push anything
-                _run(["git", "add", "-A"])
-                init_commit = _run(
-                    ["git", "commit", "-m", "chore: initial commit (mimir)"],
-                    capture=True,
-                )
-                if init_commit.returncode != 0:
-                    console.print(
-                        f"❌ Commit inicial falló: {init_commit.stderr.strip()}",
-                        style="red",
-                    )
-                    raise typer.Exit(1)
-                console.print("[green]✓[/] Commit inicial creado.")
-
-                console.print("\n[bold blue]🚀 Creando repositorio en GitHub...[/]")
-                create_github_repo(repo_name, private)
-                console.print(
-                    "\n[bold green]✅ Repositorio creado y subido a GitHub.[/]\n"
-                    "   Vuelve a ejecutar 'mimir git' para futuros commits.",
-                )
-                raise typer.Exit(0)
-        else:
-            console.print(
-                "\n[yellow]ℹ️  gh CLI no encontrado o no autenticado — "
-                "repositorio inicializado solo en local.[/]\n"
-                "   Para subir a GitHub instala gh (https://cli.github.com) "
-                "y ejecuta 'gh auth login'.",
-            )
+        console.print("❌ No estás dentro de un repositorio git.", style="red")
+        raise typer.Exit(1)
 
     # 2. .gitignore coverage
     missing = missing_gitignore_entries()
@@ -455,6 +400,50 @@ def run_git_flow() -> None:
     console.print(f"\n[bold green]✅ Commit:[/] {msg}")
 
     # 9. Push
+    if not url:
+        # No remote configured — offer to add one before attempting push
+        console.print(
+            "\n[yellow]ℹ️  No hay remote 'origin' configurado.[/]"
+        )
+        if gh_available():
+            if typer.confirm(
+                "   ¿Crear un repositorio en GitHub y configurarlo como origin?",
+                default=True,
+            ):
+                suggested_name = Path.cwd().name
+                repo_name = typer.prompt(
+                    "   Nombre del repositorio en GitHub",
+                    default=suggested_name,
+                ).strip()
+                private = typer.confirm("   ¿Repositorio privado?", default=True)
+                console.print("\n[bold blue]🚀 Creando repositorio en GitHub...[/]")
+                create_github_repo(repo_name, private)
+                # Reload url/platform now that origin exists
+                url      = remote_url()
+                platform = detect_platform(url)
+            else:
+                remote_input = typer.prompt(
+                    "   URL del remote (vacío para omitir push)",
+                    default="",
+                ).strip()
+                if not remote_input:
+                    console.print("[dim]Push omitido — añade un remote con: git remote add origin <url>[/]")
+                    return
+                _run(["git", "remote", "add", "origin", remote_input])
+                url      = remote_input
+                platform = detect_platform(url)
+        else:
+            remote_input = typer.prompt(
+                "   URL del remote (vacío para omitir push)",
+                default="",
+            ).strip()
+            if not remote_input:
+                console.print("[dim]Push omitido — añade un remote con: git remote add origin <url>[/]")
+                return
+            _run(["git", "remote", "add", "origin", remote_input])
+            url      = remote_input
+            platform = detect_platform(url)
+
     if typer.confirm(f"\n¿Subir a {platform} → {branch}?", default=False):
         push = _run(["git", "push", "origin", branch])
         if push.returncode == 0:
